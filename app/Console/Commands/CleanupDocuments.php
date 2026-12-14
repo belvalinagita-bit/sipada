@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
  *                dan file pembuat data dummy (DocumentSeeder, Support/SampleFiles, data/documents.json),
  *                supaya `migrate --seed` berikutnya tidak lagi mengisi data dummy.
  * Yang TETAP   : akun pengguna, seksi, jenis klasifikasi dokumen (dan DatabaseSeeder yang membuatnya).
- * Hanya ingin mengosongkan database tapi file tetap disimpan? Pakai `documents:clear`.
+ * Hanya ingin menghapus dokumen dummy hasil `documents:inject` (dokumen asli tetap)? Pakai `documents:clear`.
  */
 class CleanupDocuments extends Command
 {

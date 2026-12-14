@@ -244,17 +244,43 @@ class SipadaTest extends TestCase
         Storage::disk('local')->assertMissing($doc->file_path);
     }
 
-    public function test_clear_empties_database_only_and_cleanup_also_deletes_files(): void
+    public function test_clear_deletes_only_dummy_and_cleanup_also_deletes_files(): void
     {
         $this->upload($this->user('dishub'), 'seksi-perparkiran', 'SOP');
         $path = Document::first()->file_path;
         $disk = Storage::disk('local');
         $this->assertTrue($disk->exists($path));
 
+        // inject bisa berulang: setiap kali jalan menambah dokumen dummy
+        $this->artisan('documents:inject', ['--total' => 30, '--from' => 2018, '--to' => 2020, '--force' => true])->assertSuccessful();
+        $this->assertSame(30, Document::whereBetween('year', [2018, 2020])->count(), '--from/--to membatasi tahun.');
+        $this->artisan('documents:inject', ['jumlah' => 20, '--force' => true])->assertSuccessful();   // angka langsung = --total
+        $this->assertSame(51, Document::count());
+        $this->assertSame(0, \App\Console\Commands\InjectDocuments::dummyQuery()
+            ->whereNotBetween('year', [Document::ARCHIVE_START, now()->year])->count(), 'Tanpa --from/--to: tahun acak 2015 s/d tahun ini.');
+
+        // --from/--to harus berdua dan tidak terbalik
+        $this->artisan('documents:inject', ['--total' => 5, '--from' => 2018, '--force' => true])->assertFailed();
+        $this->artisan('documents:inject', ['--total' => 5, '--to' => 2026, '--force' => true])->assertFailed();
+        $this->artisan('documents:inject', ['--total' => 5, '--from' => 2026, '--to' => 2018, '--force' => true])->assertFailed();
+        $this->assertSame(51, Document::count());
+        $this->assertSame(50, \App\Console\Commands\InjectDocuments::dummyQuery()->count());
+        $dummyFiles = \App\Console\Commands\InjectDocuments::dummyQuery()->whereNotNull('file_path')->pluck('file_path');
+        $this->assertNotEmpty($dummyFiles);
+        foreach ($dummyFiles as $file) {
+            $this->assertTrue($disk->exists($file), "File dummy {$file} dibuat.");
+        }
+
+        // clear hanya menghapus dummy: dokumen asli, filenya, dan riwayat aktivitas tetap
         $this->artisan('documents:clear', ['--force' => true])->assertSuccessful();
-        $this->assertSame(0, Document::count());
-        $this->assertSame(0, ActivityLog::count());
-        $this->assertTrue($disk->exists($path), 'documents:clear tidak boleh menghapus file.');
+        $this->assertSame(1, Document::count());
+        $this->assertSame($path, Document::first()->file_path);
+        $this->assertSame(1, ActivityLog::count());
+        $this->assertTrue($disk->exists($path), 'documents:clear tidak boleh menghapus file dokumen asli.');
+        foreach ($dummyFiles as $file) {
+            $this->assertFalse($disk->exists($file), "File dummy {$file} ikut terhapus.");
+        }
+        $this->assertFileExists(public_path('images/dishub.png'), 'File contoh di public/images tidak boleh ikut terhapus.');
 
         // cleanup juga menghapus seeder data dummy. Di test diarahkan ke file tiruan supaya file asli aman.
         $tmp = storage_path('framework/testing/cleanup-' . uniqid());
