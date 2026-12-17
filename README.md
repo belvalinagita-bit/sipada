@@ -1,59 +1,224 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIPADA
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Sistem Informasi Pengelolaan Data – Dinas Perhubungan Kabupaten Tegal**
 
-## About Laravel
+Aplikasi web untuk mengarsipkan dan mengelola dokumen per bidang, seksi, jenis data, dan tahun. Dibangun dengan Laravel 12.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Spesifikasi yang Dibutuhkan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. PHP
+- **PHP 8.2 atau lebih baru** (dikembangkan dengan PHP 8.4)
+- Ekstensi PHP yang harus aktif:
+  `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `tokenizer`, `xml`, `ctype`, `curl`, `dom`, `filter`, `hash`, `session`, `pcre`
+- Pengaturan `php.ini` (aplikasi menerima upload dokumen sampai 10 MB):
 
-## Learning Laravel
+  ```ini
+  upload_max_filesize = 10M
+  post_max_size = 12M
+  ```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 2. Database
+- **MySQL 8.0** (dikembangkan dengan MySQL 8.0.30)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 3. Web Server
+- **Apache 2.4** (dengan `mod_rewrite`) atau **Nginx**
+- Dikembangkan dengan Apache 2.4.54
+- Document root diarahkan ke folder **`public`**
 
-## Laravel Sponsors
+### 4. Composer 2
+- Untuk memasang library Laravel 12 (v12.69.3)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+> Node.js **tidak diperlukan** untuk menjalankan aplikasi. CSS aplikasi sudah jadi di `public/css/sipada.css`.
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Instalasi
 
-## Contributing
+### 1. Ambil source code
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+git clone https://github.com/belvalinagita-bit/sipada.git
+cd sipada
+```
 
-## Code of Conduct
+### 2. Pasang library
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer install
+```
 
-## Security Vulnerabilities
+Untuk server produksi:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install --no-dev --optimize-autoloader
+```
 
-## License
+### 3. Buat file konfigurasi `.env`
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+> Di Windows (PowerShell) ganti `cp` dengan `copy`.
+
+Buka `.env`, lalu sesuaikan bagian database dan aplikasi. Di `.env.example` baris `DB_HOST` sampai `DB_PASSWORD` masih diawali `#`, jadi **hapus tanda `#`-nya** dan ganti `DB_CONNECTION=sqlite` menjadi `mysql`:
+
+```env
+APP_NAME=SIPADA
+APP_URL=http://localhost
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=sipada_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 4. Buat database dan isi data awal
+
+Buat dulu database kosong `sipada_db` di MySQL, misalnya lewat phpMyAdmin atau HeidiSQL:
+
+```sql
+CREATE DATABASE sipada_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Lalu buat tabel dan data awalnya (seksi, jenis data, dan akun):
+
+```bash
+php artisan migrate --seed
+```
+
+### 5. Jalankan
+
+**Untuk uji coba di satu komputer:**
+
+```bash
+php artisan serve
+```
+
+Buka http://localhost:8000.
+
+**Untuk dipakai banyak pengguna:** gunakan Apache atau Nginx dengan document root ke folder `public`. Lihat [Deploy ke Server](#deploy-ke-server).
+
+---
+
+## Akun Awal
+
+Semua akun awal memakai password **`password123`**. Login menggunakan **username**, bukan email.
+
+| Username | Role | Akses |
+|---|---|---|
+| `dishub` | Superadmin | Semua bidang + menu Kelola |
+| `admin.sekretariat` | Admin | Bidang Sekretariat |
+| `admin.ajt` | Admin | Bidang AJT |
+| `admin.mrll` | Admin | Bidang MRLL |
+| `admin.ppj` | Admin | Bidang PPJ |
+
+> **Ganti semua password** lewat menu **Ganti Password** setelah aplikasi dipasang.
+
+---
+
+## Deploy ke Server
+
+### 1. Pengaturan `.env` untuk produksi
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://alamat-domain-aplikasi
+```
+
+> `APP_DEBUG` **wajib `false`**. Kalau `true`, halaman error akan menampilkan detail teknis, termasuk konfigurasi database.
+
+### 2. Optimasi
+
+```bash
+php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+Setiap kali `.env` atau kode diubah, jalankan `php artisan optimize:clear`, lalu ulangi perintah optimasi di atas.
+
+### 3. Hak akses folder (server Linux)
+
+Folder `storage` dan `bootstrap/cache` harus bisa ditulis oleh web server:
+
+```bash
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R 775 storage bootstrap/cache
+```
+
+### 4. Konfigurasi web server
+
+**Apache:** arahkan `DocumentRoot` ke folder `public`, lalu aktifkan `mod_rewrite` dan `AllowOverride All`. File `public/.htaccess` sudah tersedia.
+
+**Nginx:** contoh konfigurasi minimal:
+
+```nginx
+server {
+    listen 80;
+    server_name alamat-domain-aplikasi;
+    root /var/www/sipada/public;
+    index index.php;
+
+    client_max_body_size 12M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+```
+
+> Sesuaikan `server_name`, `root`, dan versi `php-fpm` dengan server.
+
+---
+
+## Lokasi File Dokumen
+
+File dokumen yang diupload disimpan di `storage/app/private/documents/{tahun}/{seksi}/` dan **hanya bisa dibuka setelah login**.
+
+**Backup rutin** dua hal ini:
+1. Database MySQL `sipada_db`
+2. Folder `storage/app`
+
+---
+
+## Perintah Artisan Tambahan
+
+| Perintah | Fungsi |
+|---|---|
+| `php artisan documents:rapikan --dry-run` | Cek file dokumen yang salah folder (tanpa memindahkan) |
+| `php artisan documents:rapikan` | Pindahkan file dokumen ke folder tahun/seksi yang benar |
+| `php artisan documents:inject 1000` | Tambah 1000 dokumen **dummy** untuk uji coba |
+| `php artisan documents:inject 1000 --from=2018 --to=2026` | Dokumen dummy hanya untuk tahun 2018–2026 |
+| `php artisan documents:inject --info` | Lihat jumlah dokumen dummy dan asli |
+| `php artisan documents:clear` | Hapus **semua dokumen dummy** (dokumen asli aman) |
+| `php artisan documents:cleanup` | ⚠️ Hapus **SEMUA** dokumen, file, dan riwayat (termasuk yang asli) |
+
+Panduan dokumen dummy: [docs/CARA PASANG INJECT DUMMY.md](docs/CARA%20PASANG%20INJECT%20DUMMY.md)
+
+---
+
+## Pengujian
+
+```bash
+php artisan test
+```
+
+Pengujian memakai database SQLite di memori, jadi ekstensi `pdo_sqlite` harus aktif. Database MySQL tidak tersentuh.
