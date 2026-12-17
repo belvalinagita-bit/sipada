@@ -85,6 +85,6 @@ Mau inject lagi? Jalankan perintah yang sama sekali lagi, dokumennya akan bertam
 | `documents:inject` | ditambah | aman | file dummy dibuat | tetap |
 | `documents:clear` | **dihapus** | **aman** | hanya file `DUMMY-` dihapus | tetap |
 | `documents:cleanup` | dihapus | ⚠️ **DIHAPUS** | ⚠️ **semua file dihapus** | ⚠️ dihapus |
-| `documents:rapikan` | – | – | dipindah ke folder tahun/seksi yang benar | tetap |
+| `documents:organize` | – | – | dipindah ke folder tahun/seksi yang benar | tetap |
 
 > **Jangan jalankan `documents:cleanup` di client yang sudah berisi data asli.** Semua dokumen dan file asli akan hilang permanen. Untuk membuang dummy, cukup pakai `documents:clear`.

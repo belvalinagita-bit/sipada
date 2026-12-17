@@ -10,7 +10,7 @@ Status: ⬜ belum dikerjakan · ✅ sudah diperbaiki
 > - Jalankan `php artisan migrate` agar struktur database ikut diperbarui.
 > - Folder `storage/app/private` **wajib ikut disalin**, karena semua file dokumen tersimpan di sana.
 >   Struktur foldernya `documents/{tahun}/{seksi}/`, misalnya `documents/2026/seksi-perparkiran/`. File yang tidak tercatat di database ada di `documents/orphan/`.
->   Jika ada file di luar struktur ini, jalankan `php artisan documents:rapikan --dry-run` untuk melihat rencananya, lalu `php artisan documents:rapikan` untuk memindahkannya.
+>   Jika ada file di luar struktur ini, jalankan `php artisan documents:organize --dry-run` untuk melihat rencananya, lalu `php artisan documents:organize` untuk memindahkannya.
 > - Ekstensi PHP **GD** harus aktif, karena dipakai untuk membuat gambar captcha.
 >
 > Backup database sebelum perbaikan: `storage/app/backup/sipada_db-sebelum-perbaikan-2026-11-15.sql`

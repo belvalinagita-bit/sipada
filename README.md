@@ -64,11 +64,16 @@ php artisan key:generate
 
 > Di Windows (PowerShell) ganti `cp` dengan `copy`.
 
-Buka `.env`, lalu sesuaikan bagian database dan aplikasi. Di `.env.example` baris `DB_HOST` sampai `DB_PASSWORD` masih diawali `#`, jadi **hapus tanda `#`-nya** dan ganti `DB_CONNECTION=sqlite` menjadi `mysql`:
+Isi `.env.example` sudah disesuaikan untuk SIPADA, dan `APP_KEY` terisi otomatis oleh `php artisan key:generate`. Biasanya cukup sesuaikan **user & password MySQL**:
 
 ```env
 APP_NAME=SIPADA
-APP_URL=http://localhost
+APP_ENV=local
+APP_KEY=base64:xxxxxxxx   # terisi otomatis oleh php artisan key:generate, jangan diubah
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+LOG_LEVEL=debug
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -76,7 +81,28 @@ DB_PORT=3306
 DB_DATABASE=sipada_db
 DB_USERNAME=root
 DB_PASSWORD=
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
 ```
+
+| Kunci | Isi | Keterangan |
+|---|---|---|
+| `APP_NAME` | `SIPADA` | Nama aplikasi |
+| `APP_ENV` / `APP_DEBUG` | `local` / `true` | Untuk pengembangan. Di server lihat [Deploy ke Server](#deploy-ke-server) |
+| `APP_URL` | `http://localhost:8000` | Alamat aplikasi. Di server isi dengan domain |
+| `LOG_LEVEL` | `debug` | Tingkat detail log di `storage/logs` |
+| `DB_CONNECTION` | `mysql` | **Wajib ada.** Kalau dihapus, Laravel memakai SQLite dan aplikasi error |
+| `DB_DATABASE` | `sipada_db` | Nama database yang dibuat di langkah 4 |
+| `DB_USERNAME` / `DB_PASSWORD` | user & password MySQL | Di Laragon/XAMPP bawaan: `root` dengan password kosong |
+| `SESSION_DRIVER` | `database` | Sesi login disimpan di tabel `sessions` |
+| `CACHE_STORE` | `database` | Rekap jumlah dokumen di Dashboard disimpan di tabel `cache` |
+| `QUEUE_CONNECTION` | `sync` | Tidak perlu queue worker |
+
+Pengaturan lain (bahasa, log, session, penyimpanan file, dll.) sudah memakai nilai default Laravel yang sesuai, jadi tidak perlu ditulis di `.env`. SIPADA juga tidak memakai email, Redis, Memcached, maupun AWS.
+
+> **Jangan simpan token atau password lain di `.env`** selain yang dibutuhkan aplikasi. File `.env` tidak ikut ke git, tapi ikut tersalin kalau folder project di-copy ke komputer lain.
 
 ### 4. Buat database dan isi data awal
 
@@ -126,13 +152,29 @@ Semua akun awal memakai password **`password123`**. Login menggunakan **username
 
 ### 1. Pengaturan `.env` untuk produksi
 
+Pakai `.env` dari langkah instalasi, lalu ubah kunci-kunci ini:
+
 ```env
 APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://alamat-domain-aplikasi
+
+LOG_LEVEL=error
+
+DB_USERNAME=user_khusus_sipada
+DB_PASSWORD=password_yang_kuat
+
+SESSION_SECURE_COOKIE=true
 ```
 
-> `APP_DEBUG` **wajib `false`**. Kalau `true`, halaman error akan menampilkan detail teknis, termasuk konfigurasi database.
+| Kunci | Alasan |
+|---|---|
+| `APP_ENV=production` | Menandai aplikasi berjalan di server sungguhan |
+| `APP_DEBUG=false` | **Wajib.** Kalau `true`, halaman error menampilkan detail teknis termasuk konfigurasi database |
+| `APP_URL` | Alamat domain aplikasi (pakai `https://`) |
+| `LOG_LEVEL=error` | Log hanya mencatat error, supaya file log tidak cepat membesar |
+| `DB_USERNAME` / `DB_PASSWORD` | Jangan pakai `root` tanpa password di server. Buat user MySQL khusus untuk `sipada_db` |
+| `SESSION_SECURE_COOKIE=true` | Cookie login hanya dikirim lewat HTTPS. **Pakai hanya jika domain sudah HTTPS**, kalau belum, login akan gagal |
 
 ### 2. Optimasi
 
@@ -203,8 +245,8 @@ File dokumen yang diupload disimpan di `storage/app/private/documents/{tahun}/{s
 
 | Perintah | Fungsi |
 |---|---|
-| `php artisan documents:rapikan --dry-run` | Cek file dokumen yang salah folder (tanpa memindahkan) |
-| `php artisan documents:rapikan` | Pindahkan file dokumen ke folder tahun/seksi yang benar |
+| `php artisan documents:organize --dry-run` | Cek file dokumen yang salah folder (tanpa memindahkan) |
+| `php artisan documents:organize` | Pindahkan file dokumen ke folder tahun/seksi yang benar |
 | `php artisan documents:inject 1000` | Tambah 1000 dokumen **dummy** untuk uji coba |
 | `php artisan documents:inject 1000 --from=2018 --to=2026` | Dokumen dummy hanya untuk tahun 2018–2026 |
 | `php artisan documents:inject --info` | Lihat jumlah dokumen dummy dan asli |

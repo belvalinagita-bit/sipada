@@ -302,7 +302,7 @@ class SipadaTest extends TestCase
         }
     }
 
-    public function test_rapikan_command_moves_old_files_and_orphans(): void
+    public function test_organize_command_moves_old_files_and_orphans(): void
     {
         $disk = Storage::disk('local');
         $unit = $this->unit('seksi-perparkiran');
@@ -313,10 +313,10 @@ class SipadaTest extends TestCase
             'title' => 'Lama', 'type' => 'file', 'file_path' => 'documents/2026/lama.pdf', 'file_name' => 'lama.pdf', 'year' => 2026,
         ]);
 
-        $this->artisan('documents:rapikan', ['--dry-run' => true])->assertSuccessful();
+        $this->artisan('documents:organize', ['--dry-run' => true])->assertSuccessful();
         $disk->assertExists('documents/2026/lama.pdf');
 
-        $this->artisan('documents:rapikan')->assertSuccessful();
+        $this->artisan('documents:organize')->assertSuccessful();
         $this->assertSame('documents/2026/seksi-perparkiran/lama.pdf', $doc->fresh()->file_path);
         $disk->assertExists('documents/2026/seksi-perparkiran/lama.pdf');
         $disk->assertExists('documents/orphan/yatim.pdf');

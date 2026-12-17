@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\Storage;
  * Memindahkan file dokumen ke struktur documents/{tahun}/{slug-seksi}/.
  * File yang tidak tercatat di database dipindah ke documents/orphan/ (tidak dihapus).
  *
- * Coba dulu tanpa mengubah apa pun:  php artisan documents:rapikan --dry-run
+ * Coba dulu tanpa mengubah apa pun:  php artisan documents:organize --dry-run
  */
-class RapikanDokumen extends Command
+class OrganizeDocuments extends Command
 {
-    protected $signature = 'documents:rapikan {--dry-run : Hanya tampilkan rencana, tanpa memindahkan file}';
+    protected $signature = 'documents:organize {--dry-run : Hanya tampilkan rencana, tanpa memindahkan file}';
 
     protected $description = 'Pindahkan file dokumen ke folder tahun/seksi yang benar dan pisahkan file yatim';
 
